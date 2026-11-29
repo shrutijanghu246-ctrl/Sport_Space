@@ -65,7 +65,9 @@ const getMemberDietLogs = async (req, res) => {
     }
     if (
       req.user.role !== "admin" &&
-      String(athlete.team) !== String(req.user.team)
+      (!req.user.team ||
+        !athlete.team ||
+        String(athlete.team) !== String(req.user.team))
     ) {
       return res
         .status(403)
