@@ -113,6 +113,13 @@ const toggleLike = async (req, res) => {
       return res.status(404).json({ message: "Post not found" });
     }
 
+    const isPublicPost = post.type === "post" && post.isPublic;
+    if (!isPublicPost && req.user.team?.toString() !== post.team.toString()) {
+      return res
+        .status(403)
+        .json({ message: "This post is only visible to its team" });
+    }
+
     const userId = req.user._id.toString();
     const alreadyLiked = post.likes.some((id) => id.toString() === userId);
 
@@ -143,6 +150,13 @@ const addComment = async (req, res) => {
 
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
+    }
+
+    const isPublicPost = post.type === "post" && post.isPublic;
+    if (!isPublicPost && req.user.team?.toString() !== post.team.toString()) {
+      return res
+        .status(403)
+        .json({ message: "This post is only visible to its team" });
     }
 
     post.comments.push({
