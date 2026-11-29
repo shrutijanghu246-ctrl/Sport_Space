@@ -59,7 +59,7 @@ const updateGender = async (req, res) => {
 const register = async (req, res) => {
   try {
     const { name, email, password, role, sport, gender } = req.body;
-    const allowedRoles = ["member", "captain", "vice_captain", "coach"];
+    const allowedRoles = ["member"]; // leadership roles are granted by an admin, never self-picked
     if (role !== undefined && !allowedRoles.includes(role)) {
       return res.status(400).json({ message: "Invalid registration role" });
     }
