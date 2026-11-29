@@ -39,6 +39,17 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
+// CSRF guard: the production cookie is SameSite=None, so reject state-changing
+// requests from origins we do not serve (browsers always send Origin cross-site)
+app.use((req, res, next) => {
+  const mutating = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
+  const origin = req.headers.origin;
+  if (mutating && origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ message: "Forbidden origin" });
+  }
+  next();
+});
+
 const authRoutes = require("./routes/authRoutes");
 app.use("/api/auth", authRoutes);
 
