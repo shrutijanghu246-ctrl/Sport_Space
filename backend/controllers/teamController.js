@@ -257,6 +257,10 @@ const leaveTeam = async (req, res) => {
       { _id: userId, team: team._id },
       { $set: { team: null } },
     );
+    // leaving drops a leadership title back to member (admins keep admin)
+    if (!["admin", "member"].includes(req.user.role)) {
+      await User.updateOne({ _id: userId }, { $set: { role: "member" } });
+    }
     await evictUserTeamSockets(req.app.get("io"), userId);
 
     res.status(200).json({ message: "Left team successfully" });
