@@ -14,14 +14,21 @@ const {
   getPublicProfile,
   addPersonalAchievement,
   deletePersonalAchievement,
+  updateUserRole,
 } = require("../controllers/authController");
-const { isLoggedIn } = require("../middleware/authMiddleware");
+const { isLoggedIn, authorizeRoles } = require("../middleware/authMiddleware");
 
 router.get("/me", isLoggedIn, (req, res) => {
   res.status(200).json({ user: req.user });
 });
 
 router.patch("/me", isLoggedIn, updateGender);
+router.patch(
+  "/users/:userId/role",
+  isLoggedIn,
+  authorizeRoles("admin"),
+  updateUserRole,
+);
 router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);

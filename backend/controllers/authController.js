@@ -513,8 +513,33 @@ const getPublicProfile = async (req, res) => {
   }
 };
 
+// ADMIN: grant a leadership title (never admin) to an existing user
+const updateUserRole = async (req, res) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+    const { role } = req.body;
+    if (!["member", "captain", "vice_captain", "coach"].includes(role)) {
+      return res.status(400).json({ message: "Invalid role" });
+    }
+    const target = await User.findById(req.params.userId);
+    if (!target) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    if (target.role === "admin") {
+      return res.status(400).json({ message: "Cannot change an admin" });
+    }
+    await User.updateOne({ _id: target._id }, { $set: { role } });
+    res.status(200).json({ message: "Role updated" });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
   register,
+  updateUserRole,
   updateGender,
   login,
   logout,
