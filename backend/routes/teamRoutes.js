@@ -38,25 +38,25 @@ router.get("/:id", getTeam); //public
 router.post(
   "/:id/add-member",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "vice_captain", "coach"),
+  authorizeRoles("captain", "admin", "coach"),
   addMember,
 );
 router.delete(
   "/:id/remove-member",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "vice_captain", "coach"),
+  authorizeRoles("captain", "admin", "coach"),
   removeMember,
 );
 router.post(
   "/:id/achievements",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "vice_captain", "coach"),
+  authorizeRoles("captain", "admin", "coach"),
   addAchievement,
 );
 router.delete(
   "/:teamId/achievements/:achievementId",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "vice_captain", "coach"),
+  authorizeRoles("captain", "admin", "coach"),
   deleteAchievement,
 );
 

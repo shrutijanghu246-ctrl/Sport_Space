@@ -2,8 +2,12 @@ const Team = require("../models/Team");
 const User = require("../models/User");
 const { evictUserTeamSockets } = require("../utils/socketAccess");
 
+// management power is seat-based: admin, or seated captain/coach of THIS team
 const belongsToTeam = (user, team) =>
-  user.role === "admin" || user.team?.toString() === team._id.toString();
+  user.role === "admin" ||
+  [team.captain?.boys, team.captain?.girls, team.coach].some(
+    (id) => id && id.toString() === user._id.toString(),
+  );
 
 //create team
 const createTeam = async (req, res) => {
