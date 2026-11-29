@@ -170,9 +170,10 @@ const deletePost = async (req, res) => {
     }
 
     const isAuthor = post.author.toString() === req.user._id.toString();
-    const isPrivileged = ["captain", "vice_captain", "coach", "admin"].includes(
-      req.user.role,
-    );
+    const isPrivileged =
+      ["captain", "vice_captain", "coach", "admin"].includes(req.user.role) &&
+      (req.user.role === "admin" ||
+        req.user.team?.toString() === post.team.toString());
 
     if (!isAuthor && !isPrivileged) {
       return res
