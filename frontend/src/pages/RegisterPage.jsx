@@ -8,7 +8,6 @@ function RegisterPage() {
     name: "",
     email: "",
     password: "",
-    role: "member",
     sport: "",
     gender: "",
   });
@@ -86,17 +85,7 @@ function RegisterPage() {
             style={styles.input}
             required
           />
-          <select
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            style={styles.input}
-          >
-            <option value="member">Member</option>
-            <option value="captain">Captain</option>
-            <option value="vice_captain">Vice Captain</option>
-            <option value="coach">Coach</option>
-          </select>
+
           <select
             name="sport"
             value={formData.sport}
