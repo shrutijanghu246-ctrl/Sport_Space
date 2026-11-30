@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axiosInstance from "../utils/axios";
 import { formatRole } from "../utils/formatRole";
 import { useAuth } from "../context/AuthContext";
@@ -14,11 +14,15 @@ function PublicProfile() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user, login } = useAuth();
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editMsg, setEditMsg] = useState("");
   const [roleChoice, setRoleChoice] = useState("");
   const [roleMsg, setRoleMsg] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteMsg, setDeleteMsg] = useState("");
   const [form, setForm] = useState({
     name: "",
     sport: "",
@@ -43,6 +47,7 @@ function PublicProfile() {
   }, [userId]);
 
   const isOwn = !!user && String(user._id || user.id) === String(userId);
+  const canDelete = isOwn && user?.role !== "admin";
 
   const startEdit = () => {
     setForm({
@@ -84,6 +89,23 @@ function PublicProfile() {
   };
 
   if (loading) return <div className={styles.loading}>Loading profile...</div>;
+
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteMsg("Enter your password to delete your account");
+      return;
+    }
+    try {
+      await axiosInstance.delete("/auth/me", {
+        data: { password: deletePassword },
+      });
+      login(null);
+      navigate("/login");
+    } catch (err) {
+      setDeleteMsg(err.response?.data?.message || "Could not delete account");
+    }
+  };
+
   if (!profileUser) return <div className={styles.loading}>User not found</div>;
   const canChangeRole =
     user?.role === "admin" && profileUser.role !== "admin" && !isOwn;
@@ -215,6 +237,51 @@ function PublicProfile() {
               </div>
               {editMsg && <p>{editMsg}</p>}
             </form>
+          )}
+          {canDelete && editing && (
+            <div style={{ marginTop: "1rem" }}>
+              {!deleting ? (
+                <button type="button" onClick={() => setDeleting(true)}>
+                  Delete account
+                </button>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <p>
+                    This permanently deletes your account, diet logs and
+                    notifications. Your posts, comments and messages stay and
+                    show as Deleted user. Enter your password to confirm.
+                  </p>
+                  <input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Password"
+                  />
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button type="button" onClick={handleDeleteAccount}>
+                      Confirm delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleting(false);
+                        setDeletePassword("");
+                        setDeleteMsg("");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  {deleteMsg && <p>{deleteMsg}</p>}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
