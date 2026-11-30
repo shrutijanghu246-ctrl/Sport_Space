@@ -17,14 +17,14 @@ const getNotifications = async (req, res) => {
 //mark as read
 const markAsRead = async (req, res) => {
   try {
-    const notification = await Notification.findOneAndUpdate(
-      { _id: req.params.id, recipient: req.user._id },
-      { isRead: true },
-    );
+    const notification = await Notification.findOneAndDelete({
+      _id: req.params.id,
+      recipient: req.user._id,
+    });
     if (!notification) {
       return res.status(404).json({ message: "Notification not found" });
     }
-    res.status(200).json({ message: "Marked as read" });
+    res.status(200).json({ message: "Notification cleared" });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
   }
@@ -33,11 +33,8 @@ const markAsRead = async (req, res) => {
 //mark all as read
 const markAllAsRead = async (req, res) => {
   try {
-    await Notification.updateMany(
-      { recipient: req.user._id, isRead: false },
-      { isRead: true },
-    );
-    res.status(200).json({ message: "All marked as read" });
+    await Notification.deleteMany({ recipient: req.user._id });
+    res.status(200).json({ message: "All notifications cleared" });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
   }
