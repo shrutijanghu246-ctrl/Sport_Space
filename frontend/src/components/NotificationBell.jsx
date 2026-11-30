@@ -44,7 +44,7 @@ function NotificationBell() {
   const handleMarkAllRead = async () => {
     try {
       await axiosInstance.patch("/notifications/read-all");
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications([]);
     } catch (err) {
       console.error(err);
     }
@@ -53,9 +53,7 @@ function NotificationBell() {
   const handleNotificationClick = async (notif) => {
     try {
       await axiosInstance.patch(`/notifications/${notif._id}/read`);
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === notif._id ? { ...n, isRead: true } : n)),
-      );
+      setNotifications((prev) => prev.filter((n) => n._id !== notif._id));
       setShowDropdown(false);
       navigate("/feed");
     } catch (err) {
