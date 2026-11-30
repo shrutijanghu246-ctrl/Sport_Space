@@ -219,3 +219,74 @@
   font-style: italic;
   padding: 0.5rem 0;
 }
+
+/* inputs and buttons inside the dark profile card */
+.profileInfo input,
+.profileInfo select,
+.profileInfo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.profileInfo input::placeholder,
+.profileInfo textarea::placeholder {
+  color: #9ca3af;
+}
+
+.profileInfo input:focus,
+.profileInfo select:focus,
+.profileInfo textarea:focus {
+  outline: none;
+  border-color: #f59e0b;
+}
+
+.profileInfo select option {
+  color: #0a0f1e;
+}
+
+.profileInfo button {
+  background: #f59e0b;
+  color: #0a0f1e;
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-family: "Inter", sans-serif;
+  cursor: pointer;
+}
+
+.profileInfo button:hover:not(:disabled) {
+  background: #fbbf24;
+}
+
+.profileInfo button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.profileInfo .btnGhost {
+  background: transparent;
+  color: #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.profileInfo .btnGhost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.profileInfo .btnDanger {
+  background: #ef4444;
+  color: white;
+}
+
+.profileInfo .btnDanger:hover:not(:disabled) {
+  background: #dc2626;
+}

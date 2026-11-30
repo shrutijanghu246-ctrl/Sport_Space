@@ -231,7 +231,11 @@ function PublicProfile() {
                 <button type="submit" disabled={saving}>
                   {saving ? "Saving..." : "Save"}
                 </button>
-                <button type="button" onClick={() => setEditing(false)}>
+                <button
+                  type="button"
+                  className={styles.btnGhost}
+                  onClick={() => setEditing(false)}
+                >
                   Cancel
                 </button>
               </div>
@@ -241,7 +245,12 @@ function PublicProfile() {
           {canDelete && editing && (
             <div style={{ marginTop: "1rem" }}>
               {!deleting ? (
-                <button type="button" onClick={() => setDeleting(true)}>
+                <button
+                  type="button"
+                  className={styles.btnDanger}
+                  onClick={() => setDeleting(true)}
+                >
+                  {" "}
                   Delete account
                 </button>
               ) : (
@@ -264,11 +273,17 @@ function PublicProfile() {
                     placeholder="Password"
                   />
                   <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <button type="button" onClick={handleDeleteAccount}>
+                    <button
+                      type="button"
+                      className={styles.btnDanger}
+                      onClick={handleDeleteAccount}
+                    >
+                      {" "}
                       Confirm delete
                     </button>
                     <button
                       type="button"
+                      className={styles.btnGhost}
                       onClick={() => {
                         setDeleting(false);
                         setDeletePassword("");
