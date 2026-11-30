@@ -6,6 +6,7 @@ router.param("userId", validateObjectId("userId"));
 
 const {
   updateGender,
+  updateProfile,
   register,
   login,
   logout,
@@ -23,6 +24,7 @@ router.get("/me", isLoggedIn, (req, res) => {
 });
 
 router.patch("/me", isLoggedIn, updateGender);
+router.patch("/me/profile", isLoggedIn, updateProfile);
 router.patch(
   "/users/:userId/role",
   isLoggedIn,

@@ -539,10 +539,114 @@ const updateUserRole = async (req, res) => {
   }
 };
 
+// EDIT OWN PROFILE (name, sport, bio, picture link; nothing else)
+const PROFILE_SPORTS = [
+  "Athletics",
+  "Football",
+  "Cricket",
+  "Basketball",
+  "Volleyball",
+  "Badminton",
+  "Table Tennis",
+  "Chess",
+  "Swimming",
+  "Kabaddi",
+  "Kho Kho",
+  "Tennis",
+  "Hockey",
+  "Wrestling",
+  "Weightlifting",
+];
+
+const updateProfile = async (req, res) => {
+  try {
+    const { name, sport, bio, profilePic } = req.body;
+    const updates = {};
+
+    if (name !== undefined) {
+      const trimmed = typeof name === "string" ? name.trim() : "";
+      if (trimmed.length < 2 || trimmed.length > 50) {
+        return res
+          .status(400)
+          .json({ message: "Name must be 2 to 50 characters" });
+      }
+      updates.name = trimmed;
+    }
+
+    if (sport !== undefined) {
+      if (!PROFILE_SPORTS.includes(sport)) {
+        return res.status(400).json({ message: "Invalid sport" });
+      }
+      if (req.user.team) {
+        const Team = require("../models/Team");
+        const team = await Team.findById(req.user.team);
+        if (team && team.sport !== sport) {
+          return res.status(400).json({
+            message:
+              "Your sport must match your team's sport. Leave the team first.",
+          });
+        }
+      }
+      updates.sport = sport;
+    }
+
+    if (bio !== undefined) {
+      if (typeof bio !== "string" || bio.trim().length > 300) {
+        return res
+          .status(400)
+          .json({ message: "Bio must be at most 300 characters" });
+      }
+      updates.bio = bio.trim();
+    }
+
+    if (profilePic !== undefined) {
+      const ok =
+        typeof profilePic === "string" &&
+        profilePic.length <= 500 &&
+        (profilePic === "" || /^https:\/\/\S+$/.test(profilePic));
+      if (!ok) {
+        return res.status(400).json({
+          message: "Picture must be an https link (max 500 characters)",
+        });
+      }
+      updates.profilePic = profilePic;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Nothing to update" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updates },
+      { new: true, runValidators: true },
+    );
+
+    res.status(200).json({
+      message: "Profile updated",
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        sport: user.sport,
+        team: user.team,
+        gender: user.gender,
+        bio: user.bio,
+        profilePic: user.profilePic,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
   register,
   updateUserRole,
   updateGender,
+  updateProfile,
   login,
   logout,
   verifyOTP,
