@@ -208,6 +208,17 @@ const removeMember = async (req, res) => {
       return res.status(404).json({ message: "User is not in this team" });
     }
 
+    const target = await User.findById(userId, "role");
+    const rank = { member: 0, vice_captain: 1, captain: 2, coach: 3, admin: 4 };
+    if (
+      req.user.role !== "admin" &&
+      rank[req.user.role] <= rank[target?.role || "member"]
+    ) {
+      return res
+        .status(403)
+        .json({ message: "You cannot remove someone at or above your level" });
+    }
+
     for (const slot of ["boys", "girls"]) {
       if (team.captain?.[slot]?.toString() === userId)
         team.captain[slot] = null;
@@ -220,7 +231,7 @@ const removeMember = async (req, res) => {
 
     await User.updateOne(
       { _id: userId, team: team._id },
-      { $set: { team: null } },
+      { $set: { team: null, role: "member" } },
     );
     await evictUserTeamSockets(req.app.get("io"), userId);
 
