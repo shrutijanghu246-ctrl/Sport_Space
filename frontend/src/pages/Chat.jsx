@@ -168,7 +168,9 @@ function Chat() {
                   }
                 >
                   {!isMine && (
-                    <p className={styles.senderName}>{msg.sender?.name}</p>
+                    <p className={styles.senderName}>
+                      {msg.sender?.name || "Deleted user"}
+                    </p>
                   )}
                   <p
                     className={msg.deletedForEveryone ? styles.deletedText : ""}

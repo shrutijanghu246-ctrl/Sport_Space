@@ -75,11 +75,15 @@ function PostCard({ post, onUpdate }) {
     <div style={styles.card}>
       <div
         style={{ ...styles.header, cursor: "pointer" }}
-        onClick={() => navigate(`/profile/${post.author?._id}`)}
+        onClick={() =>
+          post.author?._id && navigate(`/profile/${post.author._id}`)
+        }
       >
-        <div style={styles.avatar}>{post.author?.name?.[0]}</div>
+        <div style={styles.avatar}>
+          {(post.author?.name || "Deleted user")[0]}
+        </div>
         <div>
-          <p style={styles.authorName}>{post.author?.name}</p>
+          <p style={styles.authorName}>{post.author?.name || "Deleted user"}</p>
           <p style={styles.sportTag}>{post.author?.sport}</p>
         </div>
       </div>
@@ -152,7 +156,7 @@ function PostCard({ post, onUpdate }) {
                 }}
               >
                 <span>
-                  <strong>{c.author?.name}:</strong> {c.text}
+                  <strong>{c.author?.name || "Deleted user"}:</strong> {c.text}
                 </span>
                 {canDeleteComment && (
                   <button

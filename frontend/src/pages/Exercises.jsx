@@ -312,7 +312,10 @@ function Exercises() {
               )}
 
               <p className={styles.addedBy}>
-                Added by {ex.addedBy?.name} ({formatRole(ex.addedBy?.role)})
+                Added by{" "}
+                {ex.addedBy
+                  ? `${ex.addedBy.name} (${formatRole(ex.addedBy.role)})`
+                  : "Deleted user"}
               </p>
             </div>
           ))
