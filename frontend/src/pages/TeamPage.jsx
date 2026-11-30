@@ -12,6 +12,9 @@ function TeamPage() {
   const navigate = useNavigate();
   const [team, setTeam] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [searchText, setSearchText] = useState("");
+  const [candidates, setCandidates] = useState([]);
+  const [addMsg, setAddMsg] = useState("");
 
   useEffect(() => {
     const fetchTeam = async () => {
@@ -53,6 +56,39 @@ function TeamPage() {
       setTeam(res.data.team);
     } catch (err) {
       window.alert(err.response?.data?.message || "Could not remove member");
+    }
+  };
+
+  const canManage = ["captain", "vice_captain", "coach", "admin"].includes(
+    user?.role,
+  );
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    setAddMsg("");
+    try {
+      const res = await axiosInstance.get(
+        `/teams/${user.team}/candidates?q=${encodeURIComponent(searchText)}`,
+      );
+      setCandidates(res.data.users);
+      if (res.data.users.length === 0) setAddMsg("No teamless users found");
+    } catch (err) {
+      setCandidates([]);
+      setAddMsg(err.response?.data?.message || "Could not search");
+    }
+  };
+
+  const handleAdd = async (candidate) => {
+    try {
+      await axiosInstance.post(`/teams/${user.team}/add-member`, {
+        userId: candidate._id,
+      });
+      const res = await axiosInstance.get(`/teams/${user.team}`);
+      setTeam(res.data.team);
+      setCandidates((prev) => prev.filter((c) => c._id !== candidate._id));
+      setAddMsg(`${candidate.name} added`);
+    } catch (err) {
+      setAddMsg(err.response?.data?.message || "Could not add member");
     }
   };
 
@@ -151,6 +187,39 @@ function TeamPage() {
           <Users size={16} color="#f59e0b" />
           Members ({team.members?.length || 0})
         </p>
+        {canManage && (
+          <div style={{ marginBottom: "1rem" }}>
+            <form
+              onSubmit={handleSearch}
+              style={{ display: "flex", gap: "0.5rem" }}
+            >
+              <input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Add a member: search by name"
+                style={{ flex: 1, padding: "0.4rem 0.6rem" }}
+              />
+              <button type="submit">Search</button>
+            </form>
+            {candidates.map((c) => (
+              <div
+                key={c._id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  marginTop: "0.5rem",
+                }}
+              >
+                <span>
+                  {c.name} {c.sport ? `${c.sport}` : ""}
+                </span>
+                <button onClick={() => handleAdd(c)}>Add</button>
+              </div>
+            ))}
+            {addMsg && <p>{addMsg}</p>}
+          </div>
+        )}
         <div className={styles.memberGrid}>
           {team.members?.map((member) => (
             <div
