@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { SPORTS } from "../data/sports";
 import styles from "./PublicProfile.module.css";
 
+const ROLE_OPTIONS = ["member", "captain", "vice_captain", "coach"];
+
 function PublicProfile() {
   const { userId } = useParams();
   const [profileUser, setProfileUser] = useState(null);
@@ -15,6 +17,8 @@ function PublicProfile() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editMsg, setEditMsg] = useState("");
+  const [roleChoice, setRoleChoice] = useState("");
+  const [roleMsg, setRoleMsg] = useState("");
   const [form, setForm] = useState({
     name: "",
     sport: "",
@@ -81,6 +85,29 @@ function PublicProfile() {
 
   if (loading) return <div className={styles.loading}>Loading profile...</div>;
   if (!profileUser) return <div className={styles.loading}>User not found</div>;
+  const canChangeRole =
+    user?.role === "admin" && profileUser.role !== "admin" && !isOwn;
+
+  const handleRoleChange = async () => {
+    if (!roleChoice) return;
+    if (
+      !window.confirm(
+        `Change ${profileUser.name}'s role to ${formatRole(roleChoice)}?`,
+      )
+    )
+      return;
+    setRoleMsg("");
+    try {
+      await axiosInstance.patch(`/auth/users/${userId}/role`, {
+        role: roleChoice,
+      });
+      setProfileUser((prev) => ({ ...prev, role: roleChoice }));
+      setRoleChoice("");
+      setRoleMsg("Role updated");
+    } catch (err) {
+      setRoleMsg(err.response?.data?.message || "Could not change role");
+    }
+  };
 
   return (
     <div className={styles.container}>
@@ -112,6 +139,28 @@ function PublicProfile() {
             </span>
           </div>
           {profileUser.bio && <p className={styles.bio}>{profileUser.bio}</p>}
+
+          {canChangeRole && (
+            <div
+              style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}
+            >
+              <select
+                value={roleChoice}
+                onChange={(e) => setRoleChoice(e.target.value)}
+              >
+                <option value="">Change role...</option>
+                {ROLE_OPTIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {formatRole(r)}
+                  </option>
+                ))}
+              </select>
+              <button onClick={handleRoleChange} disabled={!roleChoice}>
+                Save role
+              </button>
+              {roleMsg && <span>{roleMsg}</span>}
+            </div>
+          )}
           {isOwn && !editing && (
             <button onClick={startEdit}>Edit profile</button>
           )}
