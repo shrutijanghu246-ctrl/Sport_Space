@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import axiosInstance from "../utils/axios";
 import { formatRole } from "../utils/formatRole";
+import { useAuth } from "../context/AuthContext";
+import { SPORTS } from "../data/sports";
 import styles from "./PublicProfile.module.css";
 
 function PublicProfile() {
@@ -9,6 +11,16 @@ function PublicProfile() {
   const [profileUser, setProfileUser] = useState(null);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user, login } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editMsg, setEditMsg] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    sport: "",
+    bio: "",
+    profilePic: "",
+  });
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -25,6 +37,47 @@ function PublicProfile() {
     };
     fetchProfile();
   }, [userId]);
+
+  const isOwn = !!user && String(user._id || user.id) === String(userId);
+
+  const startEdit = () => {
+    setForm({
+      name: profileUser.name || "",
+      sport: profileUser.sport || "",
+      bio: profileUser.bio || "",
+      profilePic: profileUser.profilePic || "",
+    });
+    setEditMsg("");
+    setEditing(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setEditMsg("");
+    try {
+      const payload = {
+        name: form.name,
+        bio: form.bio,
+        profilePic: form.profilePic,
+      };
+      if (form.sport) payload.sport = form.sport;
+      const res = await axiosInstance.patch("/auth/me/profile", payload);
+      login(res.data.user);
+      setProfileUser((prev) => ({
+        ...prev,
+        name: res.data.user.name,
+        sport: res.data.user.sport,
+        bio: res.data.user.bio,
+        profilePic: res.data.user.profilePic,
+      }));
+      setEditing(false);
+    } catch (err) {
+      setEditMsg(err.response?.data?.message || "Could not save profile");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) return <div className={styles.loading}>Loading profile...</div>;
   if (!profileUser) return <div className={styles.loading}>User not found</div>;
@@ -59,6 +112,61 @@ function PublicProfile() {
             </span>
           </div>
           {profileUser.bio && <p className={styles.bio}>{profileUser.bio}</p>}
+          {isOwn && !editing && (
+            <button onClick={startEdit}>Edit profile</button>
+          )}
+          {isOwn && editing && (
+            <form
+              onSubmit={handleSave}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+                marginTop: "0.75rem",
+              }}
+            >
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Name"
+                maxLength={50}
+              />
+              <select
+                value={form.sport}
+                onChange={(e) => setForm({ ...form, sport: e.target.value })}
+              >
+                <option value="">Select Sport</option>
+                {SPORTS.map((s) => (
+                  <option key={s.name} value={s.name}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                placeholder="Bio"
+                maxLength={300}
+                rows={3}
+              />
+              <input
+                value={form.profilePic}
+                onChange={(e) =>
+                  setForm({ ...form, profilePic: e.target.value })
+                }
+                placeholder="Picture link (https://...)"
+              />
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button type="submit" disabled={saving}>
+                  {saving ? "Saving..." : "Save"}
+                </button>
+                <button type="button" onClick={() => setEditing(false)}>
+                  Cancel
+                </button>
+              </div>
+              {editMsg && <p>{editMsg}</p>}
+            </form>
+          )}
         </div>
       </div>
 
