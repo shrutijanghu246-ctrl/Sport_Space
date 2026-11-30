@@ -397,6 +397,42 @@ const deleteAchievement = async (req, res) => {
   }
 };
 
+// search teamless users by name, for adding members (managers of this team only)
+const searchCandidates = async (req, res) => {
+  try {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (q.length < 2) {
+      return res.status(400).json({ message: "Type at least 2 letters" });
+    }
+
+    const team = await Team.findById(req.params.id);
+    if (!team) {
+      return res.status(404).json({ message: "Team not found" });
+    }
+
+    if (!belongsToTeam(req.user, team)) {
+      return res
+        .status(403)
+        .json({ message: "You can only manage your own team" });
+    }
+
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const users = await User.find({
+      name: { $regex: escaped, $options: "i" },
+      team: null,
+      isVerified: true,
+      role: { $ne: "admin" },
+    })
+      .select("name sport")
+      .limit(10);
+
+    res.status(200).json({ users });
+  } catch (err) {
+    console.error("SEARCH CANDIDATES ERROR:", err.message, err.stack);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
 module.exports = {
   createTeam,
   createTeamAndJoin,
@@ -408,4 +444,5 @@ module.exports = {
   deleteAchievement,
   leaveTeam,
   joinTeam,
+  searchCandidates,
 };

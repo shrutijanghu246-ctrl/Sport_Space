@@ -10,6 +10,7 @@ const {
   getTeam,
   addMember,
   removeMember,
+  searchCandidates,
   leaveTeam,
   addAchievement,
   deleteAchievement,
@@ -35,6 +36,12 @@ router.post(
 );
 router.get("/", getAllTeams); //public
 router.get("/:id", getTeam); //public
+router.get(
+  "/:id/candidates",
+  isLoggedIn,
+  authorizeRoles("captain", "vice_captain", "admin", "coach"),
+  searchCandidates,
+);
 router.post(
   "/:id/add-member",
   isLoggedIn,
