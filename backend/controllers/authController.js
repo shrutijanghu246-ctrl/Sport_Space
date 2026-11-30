@@ -532,6 +532,45 @@ const updateUserRole = async (req, res) => {
     if (target.role === "admin") {
       return res.status(400).json({ message: "Cannot change an admin" });
     }
+    if (target.team) {
+      const Team = require("../models/Team");
+      const team = await Team.findById(target.team);
+      if (team) {
+        const uid = target._id.toString();
+        const holds = (seat) => seat && seat.toString() === uid;
+        let slot = null;
+        if (role === "captain") {
+          slot =
+            target.gender === "male"
+              ? "boys"
+              : target.gender === "female"
+                ? "girls"
+                : null;
+          if (!slot) {
+            return res
+              .status(400)
+              .json({ message: "Save gender before making someone captain" });
+          }
+          if (team.captain[slot] && !holds(team.captain[slot])) {
+            return res
+              .status(409)
+              .json({ message: "That captain seat is already taken" });
+          }
+        }
+        if (role === "coach" && team.coach && !holds(team.coach)) {
+          return res
+            .status(409)
+            .json({ message: "The coach seat is already taken" });
+        }
+        for (const s of ["boys", "girls"]) {
+          if (holds(team.captain[s])) team.captain[s] = null;
+        }
+        if (holds(team.coach)) team.coach = null;
+        if (role === "captain") team.captain[slot] = target._id;
+        if (role === "coach") team.coach = target._id;
+        await team.save();
+      }
+    }
     await User.updateOne({ _id: target._id }, { $set: { role } });
     res.status(200).json({ message: "Role updated" });
   } catch (err) {
