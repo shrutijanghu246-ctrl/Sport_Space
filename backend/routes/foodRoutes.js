@@ -12,7 +12,7 @@ router.get("/", isLoggedIn, getAllFoods);
 router.post(
   "/",
   isLoggedIn,
-  authorizeRoles("admin", "coach", "captain"),
+  authorizeRoles("admin", "coach", "captain", "vice_captain"),
   addFood,
 );
 
