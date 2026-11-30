@@ -38,6 +38,24 @@ function TeamPage() {
     }
   };
 
+  const rank = { member: 0, vice_captain: 1, captain: 2, coach: 3, admin: 4 };
+  const canRemove = (member) =>
+    member._id !== user._id &&
+    (user.role === "admin" || rank[user.role] > rank[member.role]);
+
+  const handleRemove = async (member) => {
+    if (!window.confirm(`Remove ${member.name} from the team?`)) return;
+    try {
+      await axiosInstance.delete(`/teams/${user.team}/remove-member`, {
+        data: { userId: member._id },
+      });
+      const res = await axiosInstance.get(`/teams/${user.team}`);
+      setTeam(res.data.team);
+    } catch (err) {
+      window.alert(err.response?.data?.message || "Could not remove member");
+    }
+  };
+
   if (!user?.team) return <NoTeam message="Join a team to view its page." />;
 
   if (loading) return <div className={styles.loading}>Loading team...</div>;
@@ -156,6 +174,25 @@ function TeamPage() {
                 <p className={styles.memberSport}>{member.sport}</p>
                 <p className={styles.memberRole}>{formatRole(member.role)}</p>
               </div>
+              {canRemove(member) && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemove(member);
+                  }}
+                  style={{
+                    marginLeft: "auto",
+                    background: "none",
+                    border: "1px solid #ef4444",
+                    color: "#ef4444",
+                    borderRadius: "6px",
+                    padding: "0.25rem 0.6rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  Remove
+                </button>
+              )}
             </div>
           ))}
         </div>
