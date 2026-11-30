@@ -236,3 +236,77 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Add member box (captains, vice captains, coach, admin) */
+.addBox {
+  margin-bottom: 1rem;
+}
+
+.searchForm {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1.5px solid #e5e7eb;
+  font-size: 0.9rem;
+  font-family: "Inter", sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+  color: #0a0f1e;
+}
+
+.searchInput:focus {
+  border-color: #f59e0b;
+}
+
+.searchBtn,
+.addBtn {
+  padding: 0.6rem 1.1rem;
+  border-radius: 10px;
+  border: none;
+  background-color: #0a0f1e;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-family: "Inter", sans-serif;
+  transition: background 0.15s;
+}
+
+.searchBtn:hover,
+.addBtn:hover {
+  background-color: #1f2937;
+}
+
+.addBtn {
+  margin-left: auto;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.candidateRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.875rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.candidateName {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #0a0f1e;
+}
+
+.addMsg {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}

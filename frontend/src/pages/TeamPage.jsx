@@ -188,36 +188,29 @@ function TeamPage() {
           Members ({team.members?.length || 0})
         </p>
         {canManage && (
-          <div style={{ marginBottom: "1rem" }}>
-            <form
-              onSubmit={handleSearch}
-              style={{ display: "flex", gap: "0.5rem" }}
-            >
+          <div className={styles.addBox}>
+            <form onSubmit={handleSearch} className={styles.searchForm}>
               <input
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Add a member: search by name"
-                style={{ flex: 1, padding: "0.4rem 0.6rem" }}
+                className={styles.searchInput}
               />
-              <button type="submit">Search</button>
+              <button type="submit" className={styles.searchBtn}>
+                Search
+              </button>
             </form>
             {candidates.map((c) => (
-              <div
-                key={c._id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  marginTop: "0.5rem",
-                }}
-              >
-                <span>
+              <div key={c._id} className={styles.candidateRow}>
+                <span className={styles.candidateName}>
                   {c.name} {c.sport ? `${c.sport}` : ""}
                 </span>
-                <button onClick={() => handleAdd(c)}>Add</button>
+                <button className={styles.addBtn} onClick={() => handleAdd(c)}>
+                  Add
+                </button>
               </div>
             ))}
-            {addMsg && <p>{addMsg}</p>}
+            {addMsg && <p className={styles.addMsg}>{addMsg}</p>}
           </div>
         )}
         <div className={styles.memberGrid}>
