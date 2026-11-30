@@ -681,11 +681,58 @@ const updateProfile = async (req, res) => {
   }
 };
 
+// DELETE OWN ACCOUNT (password required; admin never)
+const deleteAccount = async (req, res) => {
+  try {
+    if (req.user.role === "admin") {
+      return res
+        .status(403)
+        .json({ message: "Admin accounts cannot be deleted" });
+    }
+    const { password } = req.body;
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({ message: "Password is required" });
+    }
+    const user = await User.findById(req.user._id);
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(400).json({ message: "Incorrect password" });
+    }
+
+    const Team = require("../models/Team");
+    const DietLog = require("../models/DietLog");
+    const Notification = require("../models/Notification");
+    const id = user._id;
+
+    await Team.updateMany({ members: id }, { $pull: { members: id } });
+    await Team.updateMany(
+      { "captain.boys": id },
+      { $set: { "captain.boys": null } },
+    );
+    await Team.updateMany(
+      { "captain.girls": id },
+      { $set: { "captain.girls": null } },
+    );
+    await Team.updateMany({ coach: id }, { $set: { coach: null } });
+    await DietLog.deleteMany({ athlete: id });
+    await Notification.deleteMany({
+      $or: [{ recipient: id }, { sender: id }],
+    });
+    await User.deleteOne({ _id: id });
+    await endSocketSession(req.app.get("io"), req.cookies?.token);
+
+    res.clearCookie("token", cookieOptions);
+    res.status(200).json({ message: "Account deleted" });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
   register,
   updateUserRole,
   updateGender,
   updateProfile,
+  deleteAccount,
   login,
   logout,
   verifyOTP,

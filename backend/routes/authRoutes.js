@@ -16,6 +16,7 @@ const {
   addPersonalAchievement,
   deletePersonalAchievement,
   updateUserRole,
+  deleteAccount,
 } = require("../controllers/authController");
 const { isLoggedIn, authorizeRoles } = require("../middleware/authMiddleware");
 
@@ -25,6 +26,7 @@ router.get("/me", isLoggedIn, (req, res) => {
 
 router.patch("/me", isLoggedIn, updateGender);
 router.patch("/me/profile", isLoggedIn, updateProfile);
+router.delete("/me", isLoggedIn, deleteAccount);
 router.patch(
   "/users/:userId/role",
   isLoggedIn,
