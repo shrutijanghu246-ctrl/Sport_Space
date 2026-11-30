@@ -91,7 +91,7 @@ function NotificationBell() {
                 onClick={() => handleNotificationClick(notif)}
                 style={{
                   ...styles.notifItem,
-                  backgroundColor: notif.isRead ? "white" : "#eff6ff",
+                  backgroundColor: notif.isRead ? "white" : "#fef3c7",
                 }}
               >
                 <p style={styles.notifMessage}>{notif.message}</p>
@@ -155,7 +155,7 @@ const styles = {
   markAllBtn: {
     background: "none",
     border: "none",
-    color: "#2563eb",
+    color: "#d97706",
     fontSize: "0.8rem",
     cursor: "pointer",
   },
