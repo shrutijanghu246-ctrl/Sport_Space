@@ -168,6 +168,7 @@ const login = async (req, res) => {
         role: user.role,
         sport: user.sport,
         team: user.team,
+        gender: user.gender,
       },
     });
   } catch (err) {
@@ -308,6 +309,7 @@ const verifyOTP = async (req, res) => {
           role: verifiedUser.role,
           sport: verifiedUser.sport,
           team: verifiedUser.team,
+          gender: verifiedUser.gender,
         },
       });
     }
