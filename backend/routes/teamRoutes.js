@@ -38,13 +38,13 @@ router.get("/:id", getTeam); //public
 router.post(
   "/:id/add-member",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "coach"),
+  authorizeRoles("captain", "admin", "coach", "vice_captain"),
   addMember,
 );
 router.delete(
   "/:id/remove-member",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "coach"),
+  authorizeRoles("captain", "admin", "coach", "vice_captain"),
   removeMember,
 );
 router.post(
