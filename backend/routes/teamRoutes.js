@@ -50,13 +50,13 @@ router.delete(
 router.post(
   "/:id/achievements",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "coach"),
+  authorizeRoles("captain", "admin", "coach", "vice_captain"),
   addAchievement,
 );
 router.delete(
   "/:teamId/achievements/:achievementId",
   isLoggedIn,
-  authorizeRoles("captain", "admin", "coach"),
+  authorizeRoles("captain", "admin", "coach", "vice_captain"),
   deleteAchievement,
 );
 
