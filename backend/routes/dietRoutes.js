@@ -17,7 +17,7 @@ router.get("/my", isLoggedIn, getMyDietLogs);
 router.get(
   "/member/:athleteId",
   isLoggedIn,
-  authorizeRoles("captain", "coach", "admin"),
+  authorizeRoles("captain", "coach", "admin", "vice_captain"),
   getMemberDietLogs,
 );
 router.delete("/:id", isLoggedIn, deleteDietLog);
