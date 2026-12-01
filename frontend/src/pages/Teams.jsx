@@ -150,7 +150,22 @@ function Teams() {
                   )}
                 </div>
                 <div className={styles.teamActions}>
-                  {isMyTeam ? (
+                  {user?.role === "admin" ? (
+                    <>
+                      <button
+                        onClick={() => navigate(`/team/${team._id}`)}
+                        className={styles.viewBtn}
+                      >
+                        View Team
+                      </button>
+                      <button
+                        onClick={() => navigate(`/feed/${team._id}`)}
+                        className={styles.viewBtn}
+                      >
+                        View Feed
+                      </button>
+                    </>
+                  ) : isMyTeam ? (
                     <button
                       onClick={() => navigate("/team")}
                       className={styles.viewBtn}
