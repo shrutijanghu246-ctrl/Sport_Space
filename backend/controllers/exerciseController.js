@@ -3,7 +3,8 @@ const Exercise = require("../models/Exercise");
 //add exercise(coach/captain only)
 const addExercise = async (req, res) => {
   try {
-    if (!req.user.team) {
+    const teamId = req.user.role === "admin" ? req.body.teamId : req.user.team;
+    if (!teamId || !require("mongoose").isValidObjectId(teamId)) {
       return res.status(403).json({ message: "You need to join a team first" });
     }
     const {
@@ -21,7 +22,7 @@ const addExercise = async (req, res) => {
     const exercise = await Exercise.create({
       name,
       sport,
-      team: req.user.team,
+      team: teamId,
       addedBy: req.user._id,
       description,
       difficulty,
