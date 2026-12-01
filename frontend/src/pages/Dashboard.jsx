@@ -92,7 +92,9 @@ function Dashboard() {
         <div className={styles.welcomeText}>
           <h2>Welcome back, {user?.name?.split(" ")[0]}!</h2>
           <p>
-            {formatRole(user?.role)} • {user?.sport} • NIT Kurukshetra
+            {[formatRole(user?.role), user?.sport, "NIT Kurukshetra"]
+              .filter(Boolean)
+              .join(" • ")}
           </p>
         </div>
         <div className={styles.medalIcon}>
@@ -100,7 +102,7 @@ function Dashboard() {
         </div>
       </div>
 
-      {!user?.gender && (
+      {!user?.gender && user?.role !== "admin" && (
         <div className={styles.genderCard}>
           <div className={styles.genderInfo}>
             <div className={styles.genderIcon}>
