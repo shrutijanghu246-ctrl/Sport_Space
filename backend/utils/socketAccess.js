@@ -28,7 +28,7 @@ const currentSocketUser = async (socket) => {
   const decoded = await readSession(socket.data.token);
   if (decoded.id !== socket.data.userId) throw new Error("Invalid identity");
   const user = await User.findById(decoded.id)
-    .select("_id team isVerified")
+    .select("_id team isVerified role")
     .lean();
   if (!user || user.isVerified !== true) throw new Error("Account unavailable");
   // Recheck after the database wait in case logout or expiry happened meanwhile.
@@ -43,7 +43,10 @@ const isTeamMember = async (user, teamId) => {
 
 const canUseTeam = async (socket, teamId) => {
   const user = await currentSocketUser(socket);
-  const allowed = await isTeamMember(user, teamId);
+  const allowed =
+    user.role === "admin"
+      ? validId(teamId) && Boolean(await Team.exists({ _id: teamId }))
+      : await isTeamMember(user, teamId);
   await readSession(socket.data.token);
   return allowed;
 };
