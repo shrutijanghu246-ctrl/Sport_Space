@@ -72,7 +72,7 @@ function NotificationBell() {
       </button>
 
       {showDropdown && (
-        <div style={styles.dropdown}>
+        <div className="notifDropdown" style={styles.dropdown}>
           <div style={styles.dropdownHeader}>
             <span>Notifications</span>
             {unreadCount > 0 && (

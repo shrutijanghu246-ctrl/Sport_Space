@@ -190,6 +190,15 @@
   .hamburger {
     display: block;
   }
+
+  /* notifications box: pin inside the screen (inline styles need !important) */
+  :global(.notifDropdown) {
+    position: fixed !important;
+    top: 4rem !important;
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+  }
 }
 
 @media (max-width: 480px) {
