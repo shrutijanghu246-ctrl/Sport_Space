@@ -44,7 +44,14 @@ const getTeamExercises = async (req, res) => {
   try {
     const { sport } = req.query; //optional filter by sport
 
-    const filter = { team: req.user.team };
+    let teamId = req.user.team;
+    if (req.user.role === "admin") {
+      teamId = req.query.teamId;
+      if (!require("mongoose").isValidObjectId(teamId)) {
+        return res.status(400).json({ message: "teamId is required" });
+      }
+    }
+    const filter = { team: teamId };
     if (sport) filter.sport = sport;
 
     const exercises = await Exercise.find(filter)
