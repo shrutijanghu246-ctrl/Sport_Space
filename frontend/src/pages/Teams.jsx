@@ -164,6 +164,18 @@ function Teams() {
                       >
                         View Feed
                       </button>
+                      <button
+                        onClick={() => navigate(`/chat/${team._id}`)}
+                        className={styles.viewBtn}
+                      >
+                        View Chat
+                      </button>
+                      <button
+                        onClick={() => navigate(`/exercises/${team._id}`)}
+                        className={styles.viewBtn}
+                      >
+                        View Exercises
+                      </button>
                     </>
                   ) : isMyTeam ? (
                     <button

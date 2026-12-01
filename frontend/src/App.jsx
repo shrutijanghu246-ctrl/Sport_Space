@@ -121,6 +121,22 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/chat/:teamId"
+          element={
+            <ProtectedRoute>
+              <Chat />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/exercises/:teamId"
+          element={
+            <ProtectedRoute>
+              <Exercises />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </>
