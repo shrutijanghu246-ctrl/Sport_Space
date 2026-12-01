@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import axiosInstance from "../utils/axios";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Users, Crown, Trophy, Dumbbell } from "lucide-react";
 import styles from "./TeamPage.module.css";
 import { formatRole } from "../utils/formatRole";
 import NoTeam from "../components/NoTeam";
 
 function TeamPage() {
-  const { user, login } = useAuth();
+  const { user: authUser, login } = useAuth();
+  const { teamId } = useParams();
+  const user = { ...authUser, team: teamId || authUser?.team };
   const navigate = useNavigate();
   const [team, setTeam] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -113,6 +115,7 @@ function TeamPage() {
         </div>
         <button
           onClick={handleLeave}
+          hidden={user.role === "admin"}
           style={{
             marginLeft: "auto",
             background: "none",

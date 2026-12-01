@@ -1,13 +1,16 @@
 import { useEffect, useState, useRef } from "react";
 import axiosInstance from "../utils/axios";
 import { useAuth } from "../context/AuthContext";
+import { useParams } from "react-router-dom";
 import PostCard from "../components/PostCard";
 import { Zap, ClipboardList, Send } from "lucide-react";
 import styles from "./Feed.module.css";
 import NoTeam from "../components/NoTeam";
 
 function Feed() {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const { teamId } = useParams();
+  const user = { ...authUser, team: teamId || authUser?.team };
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [postType, setPostType] = useState("post");
