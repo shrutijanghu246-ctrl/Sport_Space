@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import axiosInstance from "../utils/axios";
 import { useAuth } from "../context/AuthContext";
+import { useParams } from "react-router-dom";
 import { Dumbbell, Plus, Trash2, Search, X } from "lucide-react";
 import styles from "./Exercises.module.css";
 import { formatRole } from "../utils/formatRole";
 import NoTeam from "../components/NoTeam";
 
 function Exercises() {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const { teamId } = useParams();
+  const user = { ...authUser, team: teamId || authUser?.team };
   const [exercises, setExercises] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [filterSport, setFilterSport] = useState("");
@@ -31,7 +34,7 @@ function Exercises() {
   const fetchExercises = async () => {
     const requestId = ++exReqRef.current;
     try {
-      const query = filterSport ? `?sport=${filterSport}` : "";
+      const query = `?sport=${filterSport}&teamId=${teamId || ""}`;
       const res = await axiosInstance.get(`/exercises${query}`);
       if (requestId !== exReqRef.current) return;
       setExercises(res.data.exercises);
@@ -51,6 +54,7 @@ function Exercises() {
     e.preventDefault();
     try {
       const payload = {
+        teamId: teamId || user?.team,
         ...form,
         musclesTargeted: form.musclesTargeted
           .split(",")

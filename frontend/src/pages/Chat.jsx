@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import axiosInstance from "../utils/axios";
 import { useAuth } from "../context/AuthContext";
+import { useParams } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { MessageCircle, Send } from "lucide-react";
 import styles from "./Chat.module.css";
 import NoTeam from "../components/NoTeam";
 
 function Chat() {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const { teamId } = useParams();
+  const user = { ...authUser, team: teamId || authUser?.team };
   const socket = useSocket();
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
