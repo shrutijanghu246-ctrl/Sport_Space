@@ -3,9 +3,12 @@ import axiosInstance from "../utils/axios";
 import { useAuth } from "../context/AuthContext";
 import { Trophy, Medal, Plus, Trash2 } from "lucide-react";
 import styles from "./Achievements.module.css";
+import { useParams } from "react-router-dom";
 
 function Achievements() {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const { teamId } = useParams();
+  const user = { ...authUser, team: teamId || authUser?.team };
   const [teamAchievements, setTeamAchievements] = useState([]);
   const [personalAchievements, setPersonalAchievements] = useState([]);
   const [activeTab, setActiveTab] = useState("team");

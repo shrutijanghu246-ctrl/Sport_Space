@@ -176,6 +176,12 @@ function Teams() {
                       >
                         View Exercises
                       </button>
+                      <button
+                        onClick={() => navigate(`/achievements/${team._id}`)}
+                        className={styles.viewBtn}
+                      >
+                        View Achievements
+                      </button>
                     </>
                   ) : isMyTeam ? (
                     <button

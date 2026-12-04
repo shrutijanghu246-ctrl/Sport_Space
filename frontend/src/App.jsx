@@ -137,6 +137,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/achievements/:teamId"
+          element={
+            <ProtectedRoute>
+              <Achievements />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </>
